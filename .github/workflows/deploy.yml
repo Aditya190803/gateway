@@ -16,7 +16,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
@@ -30,12 +30,11 @@ jobs:
       # in configuration with name ''", which is why this workflow has never got
       # past its first step. Omitting the flag is what selects top-level.
       #
-      # D1 runs on wrangler 4 because the pinned wrangler 3 fails D1 API calls
-      # against this account with code 7403. It must succeed: the proxy reads
+      # The migration must succeed before deployment because the proxy reads
       # columns added in migration 0005 on every request, so a deploy that
       # outran its migrations would break all /v1 traffic.
       - name: Apply D1 migrations
-        run: npx --yes wrangler@4 d1 migrations apply ai-gateway-db --remote
+        run: npx --no-install wrangler d1 migrations apply ai-gateway-db --remote
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
